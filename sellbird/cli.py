@@ -319,11 +319,22 @@ def cmd_status(args):
                 elif brain.provider == "codex":
                     print(f"  Brain:                {label} ready (CLI, isolation, login, "
                           "model and account checked; no prompt sent)")
+                elif brain.provider == "gemini":
+                    print(f"  Brain:                {label} ready (headless CLI checked; "
+                          "no API key needed, no prompt sent)")
+                elif brain.provider == "gemini_api":
+                    print(f"  Brain:                {label} ready (GEMINI_API_KEY present; "
+                          "no prompt sent)")
                 else:
                     print(f"  Brain:                {label} CLI isolation flags present "
                           "(login not checked: Claude is checked by its first call)")
         elif brain_status.get("status") == "paused":
-            label = {"claude": "Claude", "codex": "Codex"}.get(brain_status.get("provider"), "Brain")
+            label = {
+                "claude": "Claude",
+                "codex": "Codex",
+                "gemini": "Gemini CLI",
+                "gemini_api": "Gemini API",
+            }.get(brain_status.get("provider"), "Brain")
             print(f"  Brain:                {label} PAUSED since {brain_status.get('since', '?')}")
             print(f"                        {brain_status.get('reason', '')}")
         print()
@@ -365,7 +376,12 @@ def cmd_usage(args):
         except Exception:
             pass
 
-        label = {"claude": "Claude", "codex": "Codex"}.get(provider, "Brain")
+        label = {
+            "claude": "Claude",
+            "codex": "Codex",
+            "gemini": "Gemini CLI",
+            "gemini_api": "Gemini API",
+        }.get(provider, "Brain")
         print(f"\n  {label} Usage")
         print("  " + "=" * 52)
         if windows:
@@ -379,6 +395,8 @@ def cmd_usage(args):
                   "version, and network).")
         elif provider == "claude":
             print("  Quota gauge unavailable (run 'claude login' or check network).")
+        elif provider in ("gemini", "gemini_api"):
+            print("  Using Sellbird's daily call cap for Gemini (no external gauge required).")
 
         totals = await state.usage_totals()
         print()
@@ -1358,8 +1376,8 @@ def main():
         help="Max pages to crawl (default: 100)",
     )
     sub.add_argument(
-        "--provider", choices=["claude", "codex"], default=None,
-        help="Subscription to think with (default: the one in your config, else claude)",
+        "--provider", choices=["claude", "codex", "gemini", "gemini_api"], default=None,
+        help="Brain provider to think with (default: the one in your config, else claude)",
     )
     sub.add_argument("--model", default=None, help="Model for this provider (default: provider default)")
     sub.add_argument(
@@ -1514,7 +1532,7 @@ def main():
         "mcp", help="MCP server for your coding agent (launched by it, over stdio)")
     sub.add_argument("mcp_action", nargs="?", choices=["install", "uninstall"],
                      help="Add or remove the server in your coding agent's config")
-    sub.add_argument("client", nargs="?", choices=["claude", "claude-desktop", "codex"],
+    sub.add_argument("client", nargs="?", choices=["claude", "claude-desktop", "codex", "antigravity"],
                      help="Which agent (default: Claude Code only; sellbird connect does all)")
     sub.add_argument("--print", dest="print_config", action="store_true",
                      help="Print the config to add by hand; change nothing")
@@ -1522,8 +1540,8 @@ def main():
     sub.set_defaults(func=cmd_mcp)
 
     sub = subparsers.add_parser(
-        "connect", help="Add Sellbird to Claude Code, Claude desktop and Codex in one step")
-    sub.add_argument("agent", nargs="?", choices=["claude", "claude-desktop", "codex"],
+        "connect", help="Add Sellbird to Claude Code, Claude desktop, Codex and Antigravity in one step")
+    sub.add_argument("agent", nargs="?", choices=["claude", "claude-desktop", "codex", "antigravity"],
                      help="Just this one (default: every agent found here)")
     sub.add_argument("--remove", action="store_true", help="Take Sellbird out again")
     sub.add_argument("--yes", action="store_true", help="Apply without asking")

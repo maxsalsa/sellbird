@@ -696,7 +696,7 @@ class UsageConfig(BaseModel):
         return v
 
 
-BRAIN_PROVIDERS = ("claude", "codex")
+BRAIN_PROVIDERS = ("claude", "codex", "gemini", "gemini_api")
 CODEX_REASONING_EFFORTS = ("minimal", "low", "medium", "high", "xhigh")
 
 # Model names are passed to a CLI, so they must look like a model name and
@@ -705,12 +705,15 @@ _MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,127}$")
 
 
 class BrainConfig(BaseModel):
-    """Which subscription Sellbird thinks with.
+    """Which subscription or API Sellbird thinks with.
 
     ``claude`` (default) runs Claude Code headless on your Claude plan.
-    ``codex`` runs Codex on your ChatGPT plan. There is never an automatic
-    fallback between them, and an explicit ``model`` only affects Sellbird —
-    your own Claude Code / Codex settings are never read or changed.
+    ``codex`` runs Codex on your ChatGPT plan.
+    ``gemini`` runs Gemini CLI (``@google/gemini-cli``) headless on your Google
+    account (free daily tier or Google AI Pro/Ultra, no API key required).
+    ``gemini_api`` calls the Gemini Developer API directly with ``GEMINI_API_KEY``.
+    There is never an automatic fallback between providers, and an explicit
+    ``model`` only affects Sellbird.
     """
 
     provider: str = "claude"
@@ -954,6 +957,8 @@ class EnvConfig(BaseModel):
     m365_tenant_id: str = ""
     # Optional: only used when compliance.precleared.enabled is true.
     precleared_api_key: str = ""
+    # Optional: only used when brain.provider is gemini_api.
+    gemini_api_key: str = ""
 
 
 def _format_validation_error(e: ValidationError) -> str:

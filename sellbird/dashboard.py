@@ -2133,7 +2133,12 @@ def _agent_name() -> str:
     from sellbird.config import load_config
     try:
         cfg = load_config(str(_resolve_config_file()))
-        return {"claude": "Claude", "codex": "Codex"}.get(cfg.brain.provider, "Your agent")
+        return {
+            "claude": "Claude",
+            "codex": "Codex",
+            "gemini": "Gemini CLI",
+            "gemini_api": "Gemini API",
+        }.get(cfg.brain.provider, "Your agent")
     except Exception:
         return "Your agent"
 

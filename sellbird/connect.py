@@ -41,6 +41,7 @@ AFTER = {
     "claude_desktop": ("In Claude desktop, quit it completely and open it again, then ask: "
                        "\"Open Sellbird\"."),
     "codex": "In Codex, start a new session and ask: \"Open Sellbird\".",
+    "antigravity": "In Google Antigravity, start a new session and ask: \"Open Sellbird\".",
 }
 
 
@@ -54,6 +55,8 @@ def detect(*, home: Path, env: Mapping[str, str], which=shutil.which,
         found.append("claude_desktop")
     if mi._codex_detected(which, env, home):
         found.append("codex")
+    if mi.antigravity_detected(env=env, home=home):
+        found.append("antigravity")
     return found
 
 
@@ -66,6 +69,9 @@ def plan(target: str, remove: bool, *, home: Path, env: Mapping[str, str],
     if target == "claude_desktop":
         fn = mi.plan_uninstall_claude_desktop if remove else mi.plan_claude_desktop
         return fn(env=env, home=home, platform=platform)
+    if target == "antigravity":
+        fn = mi.plan_uninstall_antigravity if remove else mi.plan_antigravity
+        return fn(env=env, home=home)
     fn = mi.plan_uninstall_codex if remove else mi.plan_codex
     return fn(env=env, home=home)
 
@@ -278,5 +284,6 @@ def apply_one(agent: str, action: str, *, home: Path | None = None,
         return {"success": False, "message": str(e)}
     nxt = {"claude": "Start a new Claude Code session.",
            "claude_desktop": "Quit Claude desktop completely and open it again.",
-           "codex": "Start a new Codex session."}[target]
+           "codex": "Start a new Codex session.",
+           "antigravity": "Start a new Google Antigravity session."}[target]
     return {"success": True, "message": message, "next": nxt}

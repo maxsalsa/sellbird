@@ -174,8 +174,13 @@ def _check_codex_cli() -> bool:
     return shutil.which("codex") is not None
 
 
+def _check_gemini_cli() -> bool:
+    """Check if Gemini CLI is installed and accessible."""
+    return shutil.which("gemini") is not None
+
+
 async def _test_claude(brain: Brain) -> bool:
-    """Test that the configured brain answers (Claude or Codex)."""
+    """Test that the configured brain answers (Claude, Codex, or Gemini)."""
     response = await brain.think(
         "Respond with exactly: SELLBIRD_READY",
         session_id="sellbird-setup-test",
@@ -184,12 +189,16 @@ async def _test_claude(brain: Brain) -> bool:
 
 
 def _ask_brain_config() -> BrainConfig:
-    """Ask which subscription Sellbird thinks with. Claude is the default."""
-    _print_sellbird("I think with an AI subscription you already pay for:")
-    print("    claude — your Claude plan, via Claude Code (default)")
-    print("    codex  — your ChatGPT plan, via the Codex CLI")
+    """Ask which subscription or API Sellbird thinks with. Claude is the default."""
+    _print_sellbird("I think with an AI subscription or API you choose:")
+    print("    claude     — your Claude plan, via Claude Code (default)")
+    print("    codex      — your ChatGPT plan, via the Codex CLI")
+    print("    gemini     — your Google account, via Gemini CLI (no API key)")
+    print("    gemini_api — Gemini Developer API via GEMINI_API_KEY in .env")
     while True:
-        provider = _ask("Which one? (claude/codex)", default="claude").lower()
+        provider = _ask(
+            "Which one? (claude/codex/gemini/gemini_api)", default="claude"
+        ).lower()
         if provider == "codex":
             from sellbird.codex import CodexError, require_supported_platform
             try:
@@ -197,16 +206,21 @@ def _ask_brain_config() -> BrainConfig:
             except CodexError as e:
                 print(f"    ({e})")
                 continue
-        if provider in ("claude", "codex"):
+        if provider in ("claude", "codex", "gemini", "gemini_api"):
             break
-        print("    (type claude or codex)")
+        print("    (type claude, codex, gemini, or gemini_api)")
     if provider == "codex":
         from sellbird.codex import SUGGESTED_MODEL
         print(f"    {SUGGESTED_MODEL} is the Codex model Sellbird has verified as text-only")
         print("    (no code-execution tools). Press Enter to use it, or type another.")
+    elif provider == "gemini_api":
+        from sellbird.gemini_runtime import DEFAULT_API_MODEL
+        print(f"    {DEFAULT_API_MODEL} is fast and works on the Google AI Studio free tier.")
     while True:
         if provider == "codex":
             model = _ask("Model", default=SUGGESTED_MODEL, required=False)
+        elif provider == "gemini_api":
+            model = _ask("Model", default=DEFAULT_API_MODEL, required=False)
         else:
             model = _ask("Model (leave blank for the default)", required=False)
         try:
