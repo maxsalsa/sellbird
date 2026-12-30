@@ -147,3 +147,28 @@ def test_antigravity_workspace_customizations_present():
     skill_txt = skill_md.read_text(encoding="utf-8")
     assert "name: sellbird-bds" in skill_txt
     assert "CONSTRUCTA CR" in skill_txt
+
+
+def test_connect_apply_one_antigravity_from_dashboard(tmp_path):
+    (tmp_path / ".gemini").mkdir()
+    res = connect.apply_one(
+        "antigravity",
+        "connect",
+        home=tmp_path,
+        env={},
+        which=lambda _: None,
+        platform="linux",
+    )
+    assert res["success"] is True
+    assert "Antigravity" in res["next"]
+
+    res_rm = connect.apply_one(
+        "antigravity",
+        "remove",
+        home=tmp_path,
+        env={},
+        which=lambda _: None,
+        platform="linux",
+    )
+    assert res_rm["success"] is True
+

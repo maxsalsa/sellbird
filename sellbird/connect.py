@@ -282,7 +282,10 @@ def apply_one(agent: str, action: str, *, home: Path | None = None,
         message = mi.apply_change(c, runner=runner, now=now or datetime.now())
     except mi.InstallError as e:
         return {"success": False, "message": str(e)}
-    nxt = {"claude": "Start a new Claude Code session.",
-           "claude_desktop": "Quit Claude desktop completely and open it again.",
-           "codex": "Start a new Codex session."}[target]
+    nxt = {
+        "claude": "Start a new Claude Code session.",
+        "claude_desktop": "Quit Claude desktop completely and open it again.",
+        "codex": "Start a new Codex session.",
+        "antigravity": "Start a new Google Antigravity conversation.",
+    }[target]
     return {"success": True, "message": message, "next": nxt}

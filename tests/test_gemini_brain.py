@@ -170,3 +170,40 @@ async def test_gemini_429_triggers_usage_limit_pause(state, monkeypatch):
     out2 = await brain.think("hello again")
     assert out2 == ""
     assert calls["n"] == 1
+
+
+@pytest.mark.asyncio
+async def test_setup_wizard_checks_gemini_without_claude_cli(monkeypatch):
+    import sellbird.setup as setup_mod
+
+    called = {"claude": 0, "codex": 0, "gemini": 0}
+    monkeypatch.setattr(
+        setup_mod,
+        "_ask_brain_config",
+        lambda: BrainConfig(provider="gemini", model="gemini-helium"),
+    )
+    monkeypatch.setattr(setup_mod, "_check_claude_cli", lambda: False)
+
+    wiz = setup_mod.SetupWizard()
+
+    async def fake_check_claude():
+        called["claude"] += 1
+
+    async def fake_check_codex():
+        called["codex"] += 1
+
+    monkeypatch.setattr(wiz, "_check_claude", fake_check_claude)
+    monkeypatch.setattr(wiz, "_check_codex", fake_check_codex)
+    monkeypatch.setattr(wiz, "_check_python_packages", lambda: None)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-setup-key")
+    monkeypatch.setattr(setup_mod, "_test_claude", lambda brain: _async_true())
+
+    await wiz._check_prerequisites()
+    assert called["claude"] == 0
+    assert called["codex"] == 0
+    assert wiz.brain_config.provider == "gemini"
+
+
+async def _async_true():
+    return True
+
