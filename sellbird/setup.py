@@ -184,12 +184,13 @@ async def _test_claude(brain: Brain) -> bool:
 
 
 def _ask_brain_config() -> BrainConfig:
-    """Ask which subscription Sellbird thinks with. Claude is the default."""
-    _print_sellbird("I think with an AI subscription you already pay for:")
+    """Ask which AI provider Sellbird thinks with. Claude is the default."""
+    _print_sellbird("I think with an AI subscription or Free Tier API key:")
     print("    claude — your Claude plan, via Claude Code (default)")
     print("    codex  — your ChatGPT plan, via the Codex CLI")
+    print("    gemini — Google Gemini Interactions v1 ($0 Free Tier / Antigravity)")
     while True:
-        provider = _ask("Which one? (claude/codex)", default="claude").lower()
+        provider = _ask("Which one? (claude/codex/gemini)", default="claude").lower()
         if provider == "codex":
             from sellbird.codex import CodexError, require_supported_platform
             try:
@@ -197,16 +198,22 @@ def _ask_brain_config() -> BrainConfig:
             except CodexError as e:
                 print(f"    ({e})")
                 continue
-        if provider in ("claude", "codex"):
+        if provider in ("claude", "codex", "gemini"):
             break
-        print("    (type claude or codex)")
+        print("    (type claude, codex, or gemini)")
     if provider == "codex":
         from sellbird.codex import SUGGESTED_MODEL
         print(f"    {SUGGESTED_MODEL} is the Codex model Sellbird has verified as text-only")
         print("    (no code-execution tools). Press Enter to use it, or type another.")
+    elif provider == "gemini":
+        from sellbird.gemini import DEFAULT_MODEL
+        print(f"    {DEFAULT_MODEL} is the recommended fast, $0-friendly Gemini model.")
     while True:
         if provider == "codex":
             model = _ask("Model", default=SUGGESTED_MODEL, required=False)
+        elif provider == "gemini":
+            from sellbird.gemini import DEFAULT_MODEL
+            model = _ask("Model", default=DEFAULT_MODEL, required=False)
         else:
             model = _ask("Model (leave blank for the default)", required=False)
         try:
