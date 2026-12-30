@@ -22,7 +22,7 @@ product:
     "solo trabajamos con hoteles grandes": "quinTICA es ideal como complemento privado cuando les piden familias o grupos pequeños de hasta 10 personas que quieren piscina exclusiva cerca del Arenal."
   offer:
     primary: "Alianza directa de hospedaje privado en La Fortuna con tarifas netas B2B y 0% comisión"
-    entry: " Tarifario neto B2B para agencias + reel recorrido de 20 segundos en 5 idiomas"
+    entry: "Tarifario neto B2B para agencias + reel recorrido de 20 segundos en 5 idiomas"
     goal: "get_reply"
     booking_method: "ask_preference"
     meeting_duration: "10 minutes"

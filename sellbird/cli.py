@@ -248,6 +248,7 @@ def cmd_status(args):
         by_provider = summary.get("usage_today_by_provider", {})
         print(f"  Claude calls today:   {by_provider.get('claude', summary['usage_today'])}")
         print(f"  Codex calls today:    {by_provider.get('codex', 0)}")
+        print(f"  Gemini calls today:   {by_provider.get('gemini', 0)}")
         from sellbird.config import compliance_notice, load_config, sending_notice
         loaded = None
         try:
@@ -1331,12 +1332,7 @@ def cmd_recommended(args):
     print()
 
 
-def main():
-    from sellbird.textio import utf8_stdio
-    utf8_stdio()
-    from sellbird.paths import PROJECT_ROOT
-    project_root = str(PROJECT_ROOT)
-
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sellbird",
         description="Sellbird — the open-source outreach platform. Make the first move.",
@@ -1366,8 +1362,8 @@ def main():
         help="Max pages to crawl (default: 100)",
     )
     sub.add_argument(
-        "--provider", choices=["claude", "codex"], default=None,
-        help="Subscription to think with (default: the one in your config, else claude)",
+        "--provider", choices=["claude", "codex", "gemini"], default=None,
+        help="Subscription or API provider to think with (default: the one in your config, else claude)",
     )
     sub.add_argument("--model", default=None, help="Model for this provider (default: provider default)")
     sub.add_argument(
@@ -1595,6 +1591,16 @@ def main():
         sub = subparsers.add_parser(name, help=help_text)
         sub.set_defaults(func=configure(sub))
 
+    return parser
+
+
+def main():
+    from sellbird.textio import utf8_stdio
+    utf8_stdio()
+    from sellbird.paths import PROJECT_ROOT
+    project_root = str(PROJECT_ROOT)
+
+    parser = build_parser()
     args = parser.parse_args()
     _carry_over_from_harvey()
     args._project_root = project_root

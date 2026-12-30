@@ -179,13 +179,18 @@ class GeminiClient:
                 retryable=False,
             )
 
+        effective_input = prompt
+        if expect_json:
+            effective_input = (
+                f"{prompt.rstrip()}\n\n"
+                "IMPORTANT: Respond ONLY with a single valid JSON value (no prose or markdown commentary)."
+            )
+
         body: dict = {
             "model": self.model,
-            "input": prompt,
+            "input": effective_input,
             "store": False,
         }
-        if expect_json:
-            body["response_format"] = {"type": "text", "mime_type": "application/json"}
 
         headers = {
             "Content-Type": "application/json",
@@ -241,8 +246,11 @@ class GeminiClient:
             )
         if resp.status_code >= 400:
             detail = _error_message(resp)
-            # If response_format mime_type isn't accepted on a model variant, retry plain once
-            if expect_json and "response_format" in detail.lower():
+            # Keep graceful single-retry fallback if an endpoint rejects JSON-mode hints
+            if expect_json and any(
+                tok in detail.lower()
+                for tok in ("response_format", "mime_type", "json", "unsupported")
+            ):
                 return await self.run(prompt, timeout=timeout, expect_json=False, skip_if=skip_if)
             raise GeminiError(
                 f"Gemini request rejected (HTTP {resp.status_code}): {detail}",
@@ -277,13 +285,29 @@ class GeminiClient:
             "cache_creation_tokens": 0,
             "cost_usd": 0.0,
         }
+        out_text = _extract_output_text(payload).strip()
+        if expect_json:
+            out_text = _clean_json_text(out_text)
         return GeminiResult(
-            text=_extract_output_text(payload).strip(),
+            text=out_text,
             model=str(payload.get("model") or self.model),
             interaction_id=str(payload.get("id") or ""),
             duration_ms=duration_ms,
             usage=usage,
         )
+
+
+def _clean_json_text(raw: str) -> str:
+    """Strip surrounding ```json ... ``` fences if present while keeping raw JSON intact."""
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+    return text
 
 
 def _error_message(resp: httpx.Response) -> str:
