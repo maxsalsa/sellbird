@@ -41,10 +41,16 @@ SERVER_NAME = "sellbird"
 CODEX_MARKER = ("# Added by Sellbird (sellbird mcp install). "
                 "Remove with: sellbird mcp uninstall codex")
 
-CLIENT_NAMES = {"claude": "Claude Code", "claude_desktop": "Claude desktop", "codex": "Codex"}
+CLIENT_NAMES = {
+    "claude": "Claude Code",
+    "claude_desktop": "Claude desktop",
+    "codex": "Codex",
+    "antigravity": "Google Antigravity",
+}
 RESTART_CLAUDE = "If Claude Code is open, restart it."
 RESTART_DESKTOP = ("Quit Claude desktop completely (Cmd+Q on a Mac, File > Exit on Windows) "
                    "and open it again to load it.")
+RESTART_ANTIGRAVITY = "Start a new Google Antigravity conversation (or run /mcp) to load it."
 
 REFUSE_NO_CLAUDE = ("Claude Code isn't installed here (no `claude` command "
                     "and no ~/.claude.json).")
@@ -59,10 +65,16 @@ NOT_TTY = "Nothing was changed. Re-run with --yes to apply."
 CLAUDE_LABEL = "~/.claude.json"
 CODEX_LABEL = "~/.codex/config.toml"
 DESKTOP_LABEL = "claude_desktop_config.json"
+ANTIGRAVITY_LABEL = "~/.gemini/config/mcp_config.json"
 REFUSE_NO_DESKTOP = "Claude desktop isn't installed here (no Claude settings folder)."
 REFUSE_BAD_DESKTOP_JSON = "Claude desktop's claude_desktop_config.json isn't valid JSON, so it was left alone."
 REFUSE_FOREIGN_DESKTOP = ("Claude desktop's claude_desktop_config.json already has a Sellbird server "
                           "that this command didn't add. Edit it yourself, or remove it and run this again.")
+REFUSE_NO_ANTIGRAVITY = ("Google Antigravity isn't installed here (no `agy` command "
+                         "and no ~/.gemini folder).")
+REFUSE_BAD_ANTIGRAVITY_JSON = "~/.gemini/config/mcp_config.json isn't valid JSON, so it was left alone."
+REFUSE_FOREIGN_ANTIGRAVITY = ("~/.gemini/config/mcp_config.json already has a Sellbird server "
+                              "that this command didn't add. Edit it yourself, or remove it and run this again.")
 
 
 def _symlink_refusal(label: str) -> str:
@@ -84,7 +96,7 @@ class InstallVerifyFailed(InstallError):
 
 @dataclass(frozen=True)
 class PlannedChange:
-    client: Literal["claude", "claude_desktop", "codex"]
+    client: Literal["claude", "claude_desktop", "codex", "antigravity"]
     # add / replace / remove edit the file at `path`; cli runs `argv` (after
     # `pre_argv`, when an older entry of ours has to go first).
     action: Literal["add", "replace", "remove", "none", "refuse", "cli"]
@@ -331,6 +343,71 @@ def plan_uninstall_claude_desktop(*, env: Mapping[str, str], home: Path,
                          old_json=json.dumps(current))
 
 
+# ── Google Antigravity (~/.gemini/config/mcp_config.json) ──
+
+def antigravity_config_path(*, env: Mapping[str, str], home: Path) -> Path:
+    override = env.get("ANTIGRAVITY_MCP_CONFIG", "").strip()
+    if override:
+        return Path(override)
+    return Path(home) / ".gemini" / "config" / "mcp_config.json"
+
+
+def antigravity_detected(*, which=shutil.which, env: Mapping[str, str], home: Path) -> bool:
+    """Google Antigravity is installed when `agy` is on PATH or `~/.gemini` exists."""
+    path = antigravity_config_path(env=env, home=home)
+    return bool(which("agy")) or (Path(home) / ".gemini").is_dir() or path.exists()
+
+
+def plan_antigravity(*, env: Mapping[str, str], home: Path,
+                     which=shutil.which) -> PlannedChange:
+    path = antigravity_config_path(env=env, home=home)
+    if not antigravity_detected(which=which, env=env, home=home):
+        return PlannedChange("antigravity", "refuse", None, "", REFUSE_NO_ANTIGRAVITY)
+    doc, refusal = _read_json_config(path, ANTIGRAVITY_LABEL, REFUSE_BAD_ANTIGRAVITY_JSON)
+    if refusal:
+        return PlannedChange("antigravity", "refuse", path, "", refusal)
+    current = doc.get("mcpServers", {}).get(SERVER_NAME)
+    if current is not None and _same(current):
+        return PlannedChange("antigravity", "none", path, "")
+    if current is not None and not is_ours(current):
+        return PlannedChange("antigravity", "refuse", path, "", REFUSE_FOREIGN_ANTIGRAVITY)
+    return PlannedChange(
+        "antigravity",
+        "add" if current is None else "replace",
+        path,
+        _claude_entry_preview(current, server_entry()),
+        old_json=json.dumps(current) if current is not None else "",
+    )
+
+
+def plan_uninstall_antigravity(*, env: Mapping[str, str], home: Path,
+                               which=shutil.which) -> PlannedChange:
+    path = antigravity_config_path(env=env, home=home)
+    if not antigravity_detected(which=which, env=env, home=home):
+        return PlannedChange("antigravity", "refuse", None, "", REFUSE_NO_ANTIGRAVITY)
+    doc, refusal = _read_json_config(path, ANTIGRAVITY_LABEL, REFUSE_BAD_ANTIGRAVITY_JSON)
+    if refusal:
+        return PlannedChange("antigravity", "refuse", path, "", refusal)
+    current = doc.get("mcpServers", {}).get(SERVER_NAME)
+    if current is None:
+        return PlannedChange(
+            "antigravity",
+            "none",
+            path,
+            "",
+            "Sellbird isn't set up for Google Antigravity; nothing to remove.",
+        )
+    if not is_ours(current):
+        return PlannedChange("antigravity", "refuse", path, "", REFUSE_FOREIGN_ANTIGRAVITY)
+    return PlannedChange(
+        "antigravity",
+        "remove",
+        path,
+        _claude_entry_preview(current, None),
+        old_json=json.dumps(current),
+    )
+
+
 # ── Codex ──
 
 _BARE_KEY = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -550,7 +627,11 @@ def _restore(data: bytes, backup: Path, target: Path) -> None:
 
 
 def _label(change: PlannedChange) -> str:
-    return {"claude": CLAUDE_LABEL, "claude_desktop": DESKTOP_LABEL}.get(change.client, CODEX_LABEL)
+    return {
+        "claude": CLAUDE_LABEL,
+        "claude_desktop": DESKTOP_LABEL,
+        "antigravity": ANTIGRAVITY_LABEL,
+    }.get(change.client, CODEX_LABEL)
 
 
 def _cant_back_up(label: str, e: OSError) -> InstallError:
@@ -592,6 +673,8 @@ def _read_and_back_up(change: PlannedChange, now: datetime) -> tuple[bytes | Non
 
 def _apply_file(change: PlannedChange, now: datetime) -> None:
     path = change.path
+    if path is not None and not path.parent.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
     data = _read(change)
     existed = data is not None
     try:
@@ -602,11 +685,17 @@ def _apply_file(change: PlannedChange, now: datetime) -> None:
         elif change.client == "claude_desktop":
             new_text = _claude_new_text(change.action, original, REFUSE_FOREIGN_DESKTOP)
             parts = _claude_parts
+        elif change.client == "antigravity":
+            new_text = _claude_new_text(change.action, original, REFUSE_FOREIGN_ANTIGRAVITY)
+            parts = _claude_parts
         else:
             new_text, parts = _codex_new_text(change.action, original), _codex_parts
     except (ValueError, UnicodeDecodeError):           # changed since the preview
-        bad = {"claude": REFUSE_BAD_JSON, "claude_desktop": REFUSE_BAD_DESKTOP_JSON}.get(
-            change.client, REFUSE_BAD_TOML)
+        bad = {
+            "claude": REFUSE_BAD_JSON,
+            "claude_desktop": REFUSE_BAD_DESKTOP_JSON,
+            "antigravity": REFUSE_BAD_ANTIGRAVITY_JSON,
+        }.get(change.client, REFUSE_BAD_TOML)
         raise InstallError(bad)
     backup = _back_up(change, data, now)               # only once it parsed: no stray backup
     try:
@@ -686,6 +775,8 @@ def apply_change(change: PlannedChange, *, runner=subprocess.run, now: datetime)
         return f"{done} {RESTART_CLAUDE}"
     if change.client == "claude_desktop":
         return f"{done} {RESTART_DESKTOP}"
+    if change.client == "antigravity":
+        return f"{done} {RESTART_ANTIGRAVITY}"
     return f"{done} Restart Codex to pick it up."
 
 
@@ -712,11 +803,7 @@ def run_command(action: str, client: str | None, *, print_only: bool = False,
                 runner=subprocess.run, isatty: Callable[[], bool] | None = None,
                 ask: Callable[[str], str] = input, out: Callable[[str], None] = print,
                 now: datetime | None = None) -> int:
-    """`sellbird mcp install|uninstall [claude|codex]`. Returns the exit code.
-
-    With no client only Claude Code is touched; Codex needs `codex` spelled
-    out, and gets a one-line hint when it's installed.
-    """
+    """`sellbird mcp install|uninstall [claude|claude-desktop|codex|antigravity]`."""
     try:
         require_self_hosted("mcp_install")  # a server has no coding agent to add
     except NotOnHosted as e:
@@ -735,6 +822,9 @@ def run_command(action: str, client: str | None, *, print_only: bool = False,
     elif target == "claude_desktop":
         plan = plan_claude_desktop if action == "install" else plan_uninstall_claude_desktop
         change = plan(env=env, home=home)
+    elif target == "antigravity":
+        plan = plan_antigravity if action == "install" else plan_uninstall_antigravity
+        change = plan(env=env, home=home, which=which)
     else:
         plan = plan_codex if action == "install" else plan_uninstall_codex
         change = plan(env=env, home=home)
