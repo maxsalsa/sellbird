@@ -1,0 +1,78 @@
+persona:
+  name: "Max Salazar"
+  company: "Hotel Nacaome · Nicoya, Guanacaste"
+  role: "Alianzas Comerciales & Plataforma Digital"
+  email: "maxi.salsa@gmail.com"
+  linkedin: ""
+  tone: "sereno, hospitalario, guanacasteco y profesional"
+
+brain:
+  provider: "gemini"
+  model: "gemini-helium"
+
+product:
+  name: "Hotel Nacaome (hotelnacaome.com)"
+  description: "Estancia tranquila en Mansión de Nicoya, corazón de la Zona Azul de Guanacaste: 16 habitaciones cómodas (pareja, dobles y familiares) con aire acondicionado, piscina al aire libre, Wi-Fi, parqueo y atención en 5 idiomas cerca del Parque Nacional Barra Honda y playas del Pacífico Norte."
+  pricing: "Tarifa directa 0% comisión de intermediarios y convenios corporativos/agencias"
+  key_benefits:
+    - "Ubicación privilegiada en Mansión de Nicoya (Zona Azul mundial), ideal para rutas hacia Barra Honda, Sámara y Nosara"
+    - "16 habitaciones con A/C, piscina al aire libre, zonas verdes y parqueo amplio para familias, giras institucionales y agencias"
+    - "Atención multilingüe (ES, EN, PT, FR, DE) y confirmación directa sin recargos de OTAs"
+  objection_responses:
+    "nuestros grupos van directo a la playa": "Hotel Nacaome funciona excelente como parada tranquila en la Zona Azul de Nicoya y base hacia Cavernas de Barra Honda con tarifas mucho más accesibles."
+  offer:
+    primary: "Convenio directo de hospedaje para giras institucionales, empresas y agencias en Nicoya"
+    entry: "Tarifas preferenciales directas + presentación multilingüe en hotelnacaome.com"
+    goal: "get_reply"
+    booking_method: "ask_preference"
+    meeting_duration: "10 minutes"
+    meeting_owner: "Max Salazar"
+
+icp:
+  industries:
+    - "Agencia de Viajes"
+    - "Empresa con Giras en Guanacaste"
+    - "Operador de Ecoturismo"
+  company_size: "5-200 employees"
+  titles:
+    - "Coordinación de Viajes y Logística"
+    - "Operaciones Turísticas"
+    - "Administración"
+  geography:
+    - "Costa Rica"
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"
+    max_daily_sends: 20
+    require_approval: true
+    link_domains:
+      - "hotelnacaome.com"
+      - "www.hotelnacaome.com"
+    send_to_risky: false
+    max_bounce_rate: 0.04
+    send_window:
+      start: "08:00"
+      end: "17:00"
+      weekdays_only: true
+      recipient_timezone: true
+
+usage:
+  max_daily_claude_percent: 80
+  heartbeat_interval_minutes: 20
+  quiet_hours:
+    start: "20:00"
+    end: "07:00"
+    timezone: "America/Costa_Rica"
+
+compliance:
+  postal_address: "Mansión de Nicoya, Guanacaste, Costa Rica"
+  opt_out_line: "Si preferís no recibir más mensajes, respondé 'baja' y te retiro de inmediato (Ley N.° 8968, Costa Rica) / Reply 'unsubscribe' to opt out."
+
+notifications:
+  ntfy:
+    enabled: false
+    server: "https://ntfy.sh"
+    topic: ""
+    redact_pii: true

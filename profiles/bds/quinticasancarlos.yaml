@@ -1,0 +1,78 @@
+persona:
+  name: "Max Salazar"
+  company: "quinTICA San Carlos"
+  role: "Anfitrión & Desarrollador Web Turístico"
+  email: "maxi.salsa@gmail.com"
+  linkedin: ""
+  tone: "cálido, hospitalario, Pura Vida y ejecutivo para alianzas turísticas B2B"
+
+brain:
+  provider: "gemini"
+  model: "gemini-helium"
+
+product:
+  name: "quinTICA San Carlos (quinticasancarlos.com)"
+  description: "Casita/cabaña privada de madera en Residencial Ecoquintas, El Tanque de La Fortuna (a 15 minutos del Volcán Arenal, termales y Catarata), con piscina exclusiva con cascada en piedra verde, 3 habitaciones con A/C para hasta 10 huéspedes y plataforma de reserva directa 0% comisión en 6 idiomas."
+  pricing: "Reserva directa 0% comisión con tarifas netas para agencias y grupos familiares"
+  key_benefits:
+    - "Privacidad 100% exclusiva: piscina con cascada en piedra verde, rancho BBQ, parqueo privado y hasta 10 huéspedes"
+    - "Ubicación estratégica en El Tanque de La Fortuna, a 15 min del Volcán Arenal y aguas termales"
+    - "Calendario en vivo, check-in digital QR en 6 idiomas y 0% sobrecargos de OTAs"
+  objection_responses:
+    "solo trabajamos con hoteles grandes": "quinTICA es ideal como complemento privado cuando les piden familias o grupos pequeños de hasta 10 personas que quieren piscina exclusiva cerca del Arenal."
+  offer:
+    primary: "Alianza directa de hospedaje privado en La Fortuna con tarifas netas B2B y 0% comisión"
+    entry: " Tarifario neto B2B para agencias + reel recorrido de 20 segundos en 5 idiomas"
+    goal: "get_reply"
+    booking_method: "ask_preference"
+    meeting_duration: "10 minutes"
+    meeting_owner: "Max Salazar"
+
+icp:
+  industries:
+    - "Agencia de Viajes Receptiva"
+    - "Tour Operador Costa Rica"
+    - "Turismo Corporativo y Grupos"
+  company_size: "2-150 employees"
+  titles:
+    - "Gerente de Producto"
+    - "Contratación Hoteles"
+    - "Operaciones Turísticas"
+  geography:
+    - "Costa Rica"
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"
+    max_daily_sends: 20
+    require_approval: true
+    link_domains:
+      - "quinticasancarlos.com"
+      - "www.quinticasancarlos.com"
+    send_to_risky: false
+    max_bounce_rate: 0.04
+    send_window:
+      start: "08:00"
+      end: "17:00"
+      weekdays_only: true
+      recipient_timezone: true
+
+usage:
+  max_daily_claude_percent: 80
+  heartbeat_interval_minutes: 20
+  quiet_hours:
+    start: "20:00"
+    end: "07:00"
+    timezone: "America/Costa_Rica"
+
+compliance:
+  postal_address: "Residencial Ecoquintas, El Tanque, La Fortuna, San Carlos, Costa Rica"
+  opt_out_line: "Si preferís no recibir más mensajes, respondé 'baja' y te retiro de inmediato (Ley N.° 8968, Costa Rica) / Reply 'unsubscribe' to opt out."
+
+notifications:
+  ntfy:
+    enabled: false
+    server: "https://ntfy.sh"
+    topic: ""
+    redact_pii: true
