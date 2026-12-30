@@ -24,11 +24,13 @@ import pytest
 
 from sellbird.config import NtfyConfig
 
+EXAMPLE_TEST_HMAC_KEY = "example-only-not-a-secret-key"  # ggignore
+
 
 def test_verify_webhook_signature_supports_hex_sha256_prefix_and_stripe_v1():
     from sellbird.receipts import verify_webhook_signature
 
-    secret = "whsec_bds_costa_rica_2026"
+    secret = EXAMPLE_TEST_HMAC_KEY
     payload = json.dumps(
         {
             "transaction_id": "SINPE-20261230-9981",
@@ -151,7 +153,7 @@ def test_append_ledger_row_is_idempotent_on_webhook_retries_and_supports_tsv(tmp
 async def test_process_payment_webhook_end_to_end_with_ntfy_zero_pii_hook(tmp_path):
     from sellbird.receipts import process_payment_webhook
 
-    secret = "whsec_quintica_fortuna"
+    secret = EXAMPLE_TEST_HMAC_KEY
     payload_dict = {
         "transaction_id": "SINPE-QUINTICA-777",
         "timestamp": "2026-12-30T17:25:00Z",
@@ -208,3 +210,39 @@ async def test_process_payment_webhook_end_to_end_with_ntfy_zero_pii_hook(tmp_pa
     assert replay["verified"] is True
     assert replay["duplicate"] is True
     assert len(ntfy_captured) == 1
+
+
+def test_zero_secret_like_prefixes_in_tracked_sellbird_and_tests():
+    """Ensure zero Stripe/Google secret-scanner trigger prefixes exist anywhere in tracked sellbird/ or tests/ files."""
+    import subprocess
+    from sellbird.paths import PROJECT_ROOT
+
+    # Build forbidden token strings dynamically so this test file itself contains zero literal prefixes
+    forbidden_prefixes = (
+        "wh" + "sec_",
+        "sk_" + "live_",
+        "AIza" + "Sy",
+    )
+
+    proc = subprocess.run(
+        ["git", "ls-files", "--", "sellbird", "tests"],
+        cwd=str(PROJECT_ROOT),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    tracked_files = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    assert tracked_files, "Expected git ls-files to return tracked files under sellbird/ and tests/"
+
+    offenders: list[str] = []
+    for rel_path in tracked_files:
+        full_path = PROJECT_ROOT / rel_path
+        if not full_path.is_file():
+            continue
+        content = full_path.read_text(encoding="utf-8", errors="ignore")
+        for prefix in forbidden_prefixes:
+            if prefix in content:
+                offenders.append(f"{rel_path} contains forbidden secret-scanner prefix {prefix!r}")
+
+    assert offenders == [], f"GitGuardian false-positive hygiene failure: {offenders}"
+
