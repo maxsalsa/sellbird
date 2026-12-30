@@ -1,0 +1,79 @@
+persona:
+  name: "Max Salazar"
+  company: "pracTICA · BDS <devs>"
+  role: "Fundador & Desarrollador Educativo / IA"
+  email: "maxi.salsa@gmail.com"
+  linkedin: ""
+  tone: "respetuoso, pedagógico, costarricense, claro y orientado a calidad académica"
+
+brain:
+  provider: "gemini"
+  model: "gemini-helium"
+
+product:
+  name: "pracTICA (practicatecnica.com)"
+  description: "Plataforma educativa costarricense sin anuncios para escuelas, colegios académicos, CTP e instituciones privadas: evaluación REAC, horarios sin choques, carnés y documentos con firma QR, 6 idiomas con voz, preparación Admisión UCR/TEC/UNA/UTN y simulador vial MOPT."
+  pricing: "Licencia institucional anual accesible + 13 días de evaluación gratuita"
+  key_benefits:
+    - "100% libre de anuncios y alineada a programas MEP, REAC, PNE y especialidades técnicas CTP"
+    - "6 idiomas con audio (ES, EN, FR, PT, DE, ZH), QuickExplain animado, Admisión UCR/TEC/UTN y Simulador Vial MOPT"
+    - "Gestión escolar cifrada con verificación QR criptográfica y cumplimiento estricto Zero-PII (Ley N.° 8968 PRODHAB)"
+  objection_responses:
+    "ya tenemos plataforma": "Excelente; pracTICA también puede usarse solo como refuerzo de 6 idiomas, simulacros PNE, Admisión UCR/TEC o Educación Vial MOPT en un grupo piloto gratis por 13 días."
+    "presupuesto institucional": "Ofrecemos 13 días de prueba gratuita sin compromiso y el modelo más accesible de Costa Rica pensado para juntas y centros privados."
+  offer:
+    primary: "Plataforma integral de gestión escolar cifrada y aprendizaje interactivo para centros educativos"
+    entry: "Piloto educativo gratuito por 13 días para un grupo o departamento académico"
+    goal: "get_reply"
+    booking_method: "ask_preference"
+    meeting_duration: "15 minutes"
+    meeting_owner: "Lic. Max Salazar Sánchez"
+
+icp:
+  industries:
+    - "Escuela y Colegio Privado"
+    - "Colegio Técnico Profesional"
+    - "Academia de Idiomas y Preparación Universitaria"
+  company_size: "10-500 employees"
+  titles:
+    - "Dirección Académica"
+    - "Coordinación Pedagógica"
+    - "Dirección General"
+  geography:
+    - "Costa Rica"
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"
+    max_daily_sends: 25
+    require_approval: true
+    link_domains:
+      - "practicatecnica.com"
+      - "www.practicatecnica.com"
+    send_to_risky: false
+    max_bounce_rate: 0.04
+    send_window:
+      start: "07:30"
+      end: "16:30"
+      weekdays_only: true
+      recipient_timezone: true
+
+usage:
+  max_daily_claude_percent: 80
+  heartbeat_interval_minutes: 20
+  quiet_hours:
+    start: "19:30"
+    end: "06:30"
+    timezone: "America/Costa_Rica"
+
+compliance:
+  postal_address: "BDS <devs>, Heredia, Costa Rica"
+  opt_out_line: "Si preferís no recibir más mensajes, respondé 'baja' y te retiro de inmediato (Ley N.° 8968, Costa Rica) / Reply 'unsubscribe' to opt out."
+
+notifications:
+  ntfy:
+    enabled: false
+    server: "https://ntfy.sh"
+    topic: ""
+    redact_pii: true

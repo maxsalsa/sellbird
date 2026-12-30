@@ -696,7 +696,7 @@ class UsageConfig(BaseModel):
         return v
 
 
-BRAIN_PROVIDERS = ("claude", "codex")
+BRAIN_PROVIDERS = ("claude", "codex", "gemini")
 CODEX_REASONING_EFFORTS = ("minimal", "low", "medium", "high", "xhigh")
 
 # Model names are passed to a CLI, so they must look like a model name and
@@ -705,12 +705,13 @@ _MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,127}$")
 
 
 class BrainConfig(BaseModel):
-    """Which subscription Sellbird thinks with.
+    """Which AI provider Sellbird thinks with.
 
     ``claude`` (default) runs Claude Code headless on your Claude plan.
-    ``codex`` runs Codex on your ChatGPT plan. There is never an automatic
-    fallback between them, and an explicit ``model`` only affects Sellbird —
-    your own Claude Code / Codex settings are never read or changed.
+    ``codex`` runs Codex on your ChatGPT plan.
+    ``gemini`` runs Google Gemini Interactions API (v1, ``gemini-helium`` default,
+    Free Tier / Antigravity $0 friendly). There is never an automatic
+    fallback between providers.
     """
 
     provider: str = "claude"
@@ -905,6 +906,53 @@ class WebhookConfig(BaseModel):
     events: list[str] = []
 
 
+NTFY_PRIORITIES = ("min", "low", "default", "high", "urgent", "max")
+_NTFY_TOPIC_RE = re.compile(r"^[A-Za-z0-9_-]{2,128}$")
+
+
+class NtfyConfig(BaseModel):
+    """Instant $0 push alerts via ntfy.sh or a self-hosted ntfy server."""
+
+    enabled: bool = False
+    server: str = "https://ntfy.sh"
+    topic: str = ""
+    token_env: str = "NTFY_TOKEN"
+    priority: str = "default"
+    redact_pii: bool = True
+
+    @field_validator("server", mode="before")
+    @classmethod
+    def _valid_server(cls, v) -> str:
+        raw = str(v or "https://ntfy.sh").strip().rstrip("/")
+        if raw.startswith("https://"):
+            return raw
+        if raw.startswith(("http://localhost", "http://127.0.0.1")):
+            return raw
+        raise ValueError("ntfy.server must use https:// (http:// allowed only on localhost).")
+
+    @field_validator("topic", mode="before")
+    @classmethod
+    def _valid_topic(cls, v) -> str:
+        raw = str(v or "").strip()
+        if raw and not _NTFY_TOPIC_RE.match(raw):
+            raise ValueError(
+                "ntfy.topic may contain only letters, digits, '-' and '_' (2-128 chars)."
+            )
+        return raw
+
+    @field_validator("priority", mode="before")
+    @classmethod
+    def _valid_priority(cls, v) -> str:
+        raw = str(v or "default").strip().lower()
+        if raw not in NTFY_PRIORITIES:
+            raise ValueError(f"ntfy.priority must be one of: {', '.join(NTFY_PRIORITIES)}.")
+        return raw
+
+
+class NotificationsConfig(BaseModel):
+    ntfy: NtfyConfig = NtfyConfig()
+
+
 class SellbirdConfig(BaseModel):
     persona: PersonaConfig
     product: ProductConfig
@@ -916,6 +964,7 @@ class SellbirdConfig(BaseModel):
     writer: WriterConfig = WriterConfig()
     handoff: HandoffConfig = HandoffConfig()
     webhooks: list[WebhookConfig] = []
+    notifications: NotificationsConfig = NotificationsConfig()
     texting: TextingConfig = TextingConfig()
     inbound: InboundConfig = InboundConfig()
     mentions: MentionsConfig = MentionsConfig()

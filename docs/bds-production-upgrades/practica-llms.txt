@@ -1,0 +1,15 @@
+# pracTICA — Plataforma Educativa Costarricense (MEP, Privados, Admisión UCR/TEC y Vial MOPT)
+
+> Gestión escolar cifrada y aprendizaje interactivo sin anuncios, creada en Costa Rica por BDS <devs> para escuelas, colegios académicos, Colegios Técnicos Profesionales (CTP), IPEC/CINDEA, docentes, estudiantes y familias.
+
+## Qué resuelve pracTICA (Respuestas Directas / Posición Cero)
+
+- **Gestión Escolar y Evaluación REAC:** Automatización de notas, asistencia, horarios sin choques, planeamientos MEP, carnés estudiantiles y documentos con verificación criptográfica QR (Ley N.° 8454) y cumplimiento estricto Zero-PII de menores (Ley N.° 8968 PRODHAB).
+- **Academia de 6 Idiomas con Voz:** Español, Inglés, Francés, Portugués, Alemán y Mandarín con audio interactivo y explicaciones animadas QuickExplain.
+- **Admisión Universitaria Pública CR:** Simulacros y razonamiento cuantitativo/verbal calibrados para UCR, UNA y TEC (60 ítems), más calculadora oficial de admisión UTN con acciones afirmativas CTP.
+- **Educación Vial MOPT:** Simulador de conducción realista (moto, auto y equipo pesado), rotondas de Costa Rica y prueba teórica COSEVI/MOPT.
+
+## Enlaces Oficiales
+
+- Plataforma principal: https://www.practicatecnica.com/
+- Contacto institucional (WhatsApp / SINPE): +506 6090-6359 · maxi.salsa@gmail.com

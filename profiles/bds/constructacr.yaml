@@ -1,0 +1,80 @@
+persona:
+  name: "Max Salazar"
+  company: "CONSTRUCTA CR · BDS <devs> / GICM"
+  role: "Fundador & Desarrollador Full-Stack / IA"
+  email: "maxi.salsa@gmail.com"
+  linkedin: ""
+  tone: "cercano, profesional, costarricense e internacional, directo y consultivo"
+
+brain:
+  provider: "gemini"
+  model: "gemini-helium"
+
+product:
+  name: "CONSTRUCTA CR (constructacr.com)"
+  description: "Plataforma de presupuestos de obra en CRC/USD con indirectos e IVA 13% automáticos, Estudio CAD/BIM 2D y 3D, revisión de licitaciones con IA y conexión directa con ferreterías."
+  pricing: "Prueba editable gratis en navegador sin tarjeta ($0 entrada)"
+  key_benefits:
+    - "Partidas en colones (CRC) y dólares (USD) con indirectos CFIA e IVA 13% automáticos sin hojas de Excel trabadas"
+    - "Estudio de Planos CAD 2D/3D + revisión de licitaciones con IA donde el profesional decide"
+    - "Conexión de demanda de obra con catálogos de ferreterías locales y seguimiento de clientes/lotes"
+  objection_responses:
+    "ya usamos Excel": "Totalmente comprensible; por eso podés probar una partida en vivo en constructacr.com sin cuenta ni tarjeta y comparar en 2 minutos el tiempo en indirectos e IVA."
+    "presupuesto ajustado": "La prueba en navegador no tiene costo ni pide tarjeta, así validan con una obra real antes de invertir un colón."
+  offer:
+    primary: "Gestión integral de presupuestos, control de obra, CAD 2D/3D y cotización con ferreterías"
+    entry: "Probar una partida real en vivo en constructacr.com sin registro ni tarjeta + reel demo de 20s"
+    goal: "get_reply"
+    booking_method: "ask_preference"
+    meeting_duration: "10 minutes"
+    meeting_owner: "Max Salazar"
+
+icp:
+  industries:
+    - "Constructora"
+    - "Ingeniería Civil y Arquitectura"
+    - "Ferretería y Materiales de Construcción"
+  company_size: "5-200 employees"
+  titles:
+    - "Ingeniero Civil"
+    - "Arquitecto"
+    - "Director de Proyectos"
+    - "Gerente Comercial"
+  geography:
+    - "Costa Rica"
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"
+    max_daily_sends: 25
+    require_approval: true
+    link_domains:
+      - "constructacr.com"
+      - "www.constructacr.com"
+    send_to_risky: false
+    max_bounce_rate: 0.04
+    send_window:
+      start: "08:00"
+      end: "17:00"
+      weekdays_only: true
+      recipient_timezone: true
+
+usage:
+  max_daily_claude_percent: 80
+  heartbeat_interval_minutes: 20
+  quiet_hours:
+    start: "20:00"
+    end: "07:00"
+    timezone: "America/Costa_Rica"
+
+compliance:
+  postal_address: "BDS <devs> · GICM, Heredia, Costa Rica"
+  opt_out_line: "Si preferís no recibir más mensajes, respondé 'baja' y te retiro de inmediato (Ley N.° 8968, Costa Rica) / Reply 'unsubscribe' to opt out."
+
+notifications:
+  ntfy:
+    enabled: false
+    server: "https://ntfy.sh"
+    topic: ""
+    redact_pii: true

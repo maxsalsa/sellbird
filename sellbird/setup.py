@@ -184,12 +184,13 @@ async def _test_claude(brain: Brain) -> bool:
 
 
 def _ask_brain_config() -> BrainConfig:
-    """Ask which subscription Sellbird thinks with. Claude is the default."""
-    _print_sellbird("I think with an AI subscription you already pay for:")
+    """Ask which AI provider Sellbird thinks with. Claude is the default."""
+    _print_sellbird("I think with an AI subscription or Free Tier API key:")
     print("    claude — your Claude plan, via Claude Code (default)")
     print("    codex  — your ChatGPT plan, via the Codex CLI")
+    print("    gemini — Google Gemini Interactions v1 ($0 Free Tier / Antigravity)")
     while True:
-        provider = _ask("Which one? (claude/codex)", default="claude").lower()
+        provider = _ask("Which one? (claude/codex/gemini)", default="claude").lower()
         if provider == "codex":
             from sellbird.codex import CodexError, require_supported_platform
             try:
@@ -197,16 +198,22 @@ def _ask_brain_config() -> BrainConfig:
             except CodexError as e:
                 print(f"    ({e})")
                 continue
-        if provider in ("claude", "codex"):
+        if provider in ("claude", "codex", "gemini"):
             break
-        print("    (type claude or codex)")
+        print("    (type claude, codex, or gemini)")
     if provider == "codex":
         from sellbird.codex import SUGGESTED_MODEL
         print(f"    {SUGGESTED_MODEL} is the Codex model Sellbird has verified as text-only")
         print("    (no code-execution tools). Press Enter to use it, or type another.")
+    elif provider == "gemini":
+        from sellbird.gemini import DEFAULT_MODEL
+        print(f"    {DEFAULT_MODEL} is the recommended fast, $0-friendly Gemini model.")
     while True:
         if provider == "codex":
             model = _ask("Model", default=SUGGESTED_MODEL, required=False)
+        elif provider == "gemini":
+            from sellbird.gemini import DEFAULT_MODEL
+            model = _ask("Model", default=DEFAULT_MODEL, required=False)
         else:
             model = _ask("Model (leave blank for the default)", required=False)
         try:
@@ -294,12 +301,43 @@ class SetupWizard:
         await self._print_summary()
 
     async def _check_prerequisites(self):
-        """Pick the brain provider and verify its CLI is installed and working."""
+        """Pick the brain provider and verify its CLI or API key is ready."""
         self.brain_config = _ask_brain_config()
         if self.brain_config.provider == "codex":
             await self._check_codex()
+        elif self.brain_config.provider == "gemini":
+            await self._check_gemini()
         else:
             await self._check_claude()
+
+    async def _check_gemini(self):
+        from sellbird.gemini import AI_STUDIO_KEYS_URL, resolve_api_key
+
+        print("\n  Checking GEMINI_API_KEY...", end=" ")
+        key = resolve_api_key(self.env_vars.get("GEMINI_API_KEY"))
+        if key:
+            print("✓ Found")
+        else:
+            print("✗ Not set yet")
+            _print_sellbird(
+                f"Get a free Google AI Studio key at {AI_STUDIO_KEYS_URL}"
+            )
+            entered = _ask("GEMINI_API_KEY", required=True)
+            self.env_vars["GEMINI_API_KEY"] = entered
+            os.environ["GEMINI_API_KEY"] = entered
+
+        print("  Testing Gemini Interactions v1 (text-only)...", end=" ", flush=True)
+        state = StateManager()
+        await state.init_db()
+        brain = Brain(state, self.brain_config)
+        if await _test_claude(brain):
+            print("✓ Working")
+        else:
+            print("✗ Failed")
+            _print_sellbird("Gemini API call did not return SELLBIRD_READY. Check GEMINI_API_KEY and network.")
+            if not _ask_yes_no("Continue anyway?", default=False):
+                raise SystemExit(1)
+        self._check_python_packages()
 
     async def _check_claude(self):
         # Check Claude CLI
@@ -926,10 +964,18 @@ class SetupWizard:
 """)
 
         # Show what's configured
+        from sellbird.gemini import resolve_api_key
+
+        if self.brain_config.provider == "codex":
+            brain_check_label, brain_check_ok = "Codex CLI (ChatGPT plan)", _check_codex_cli()
+        elif self.brain_config.provider == "gemini":
+            brain_check_label = "Google Gemini (Interactions v1)"
+            brain_check_ok = bool(resolve_api_key(self.env_vars.get("GEMINI_API_KEY")))
+        else:
+            brain_check_label, brain_check_ok = "Claude Code CLI", _check_claude_cli()
+
         checks = {
-            ("Codex CLI (ChatGPT plan)" if self.brain_config.provider == "codex"
-             else "Claude Code CLI"): (_check_codex_cli() if self.brain_config.provider == "codex"
-                                      else _check_claude_cli()),
+            brain_check_label: brain_check_ok,
             "Instantly API": bool(self.env_vars.get("INSTANTLY_API_KEY")),
             "LinkedIn": bool(self.env_vars.get("LINKEDIN_EMAIL")),
             "Cloudflare Crawl": bool(self.env_vars.get("CLOUDFLARE_ACCOUNT_ID")),

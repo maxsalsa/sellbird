@@ -1,0 +1,78 @@
+persona:
+  name: "Max Salazar"
+  company: "Visit Hotels CR · BDS <devs>"
+  role: "Fundador & Desarrollador Web Hotelero"
+  email: "maxi.salsa@gmail.com"
+  linkedin: ""
+  tone: "profesional, aliado del hotelero independiente, transparente y conciso"
+
+brain:
+  provider: "gemini"
+  model: "gemini-helium"
+
+product:
+  name: "Visit Hotels CR (visithotelscr.com)"
+  description: "Portal costarricense de reservas y consultas directas (0% comisión) donde el viajero consulta disponibilidad real y contacta directamente a la recepción del hotel independiente, más ingeniería web hotelera multilingüe a la medida."
+  pricing: "0% comisión por reserva y registro inicial sin costo de entrada"
+  key_benefits:
+    - "0% comisión en solicitudes y reservas: trato directo entre el huésped y la recepción del hotel"
+    - "Mayor visibilidad orgánica e internacional para hoteles independientes de Costa Rica frente a las OTAs"
+    - "Respaldo de ingeniería BDS <devs> para motores de reserva propios en 5 idiomas"
+  objection_responses:
+    "ya estamos en Booking y Expedia": "Justamente Visit Hotels CR complementa a las OTAs fortaleciendo su canal directo con 0% comisión, sin exigir exclusividad ni cuotas de entrada."
+  offer:
+    primary: "Perfil verificado de hotel independiente en Visit Hotels CR con 0% comisión"
+    entry: "Activación gratuita del perfil del hotel en visithotelscr.com en 2 minutos"
+    goal: "get_reply"
+    booking_method: "ask_preference"
+    meeting_duration: "10 minutes"
+    meeting_owner: "Max Salazar"
+
+icp:
+  industries:
+    - "Hotel Independiente"
+    - "Hotel Boutique"
+    - "Eco-Lodge Costa Rica"
+  company_size: "5-150 employees"
+  titles:
+    - "Gerente General"
+    - "Jefe de Reservaciones"
+    - "Propietario de Hotel"
+  geography:
+    - "Costa Rica"
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"
+    max_daily_sends: 25
+    require_approval: true
+    link_domains:
+      - "visithotelscr.com"
+      - "www.visithotelscr.com"
+    send_to_risky: false
+    max_bounce_rate: 0.04
+    send_window:
+      start: "08:30"
+      end: "17:00"
+      weekdays_only: true
+      recipient_timezone: true
+
+usage:
+  max_daily_claude_percent: 80
+  heartbeat_interval_minutes: 20
+  quiet_hours:
+    start: "20:00"
+    end: "07:00"
+    timezone: "America/Costa_Rica"
+
+compliance:
+  postal_address: "BDS <devs>, Heredia, Costa Rica"
+  opt_out_line: "Si preferís no recibir más mensajes, respondé 'baja' y te retiro de inmediato (Ley N.° 8968, Costa Rica) / Reply 'unsubscribe' to opt out."
+
+notifications:
+  ntfy:
+    enabled: false
+    server: "https://ntfy.sh"
+    topic: ""
+    redact_pii: true

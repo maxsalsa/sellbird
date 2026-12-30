@@ -118,6 +118,16 @@ async def add_lead(state, config=None, *, email: str = "", phone: str = "", name
     await state.log_action("lead_added", "agent" if via == "agent" else "handler" if via == "form_email" else "user",
                            {"source": source, "via": via, "new_person": not known and not blocked,
                             "held": bool(blocked)})
+    ntfy_cfg = getattr(getattr(config, "notifications", None), "ntfy", None)
+    if ntfy_cfg is not None and getattr(ntfy_cfg, "enabled", False):
+        from sellbird.ntfy import send_ntfy
+        prod_name = getattr(getattr(config, "product", None), "name", "Sellbird")
+        await send_ntfy(
+            ntfy_cfg,
+            title=f"New lead — {prod_name}",
+            message=f"{company or name or 'Lead'} ({email or number}) via {source}",
+            tags=["incoming_envelope", "sellbird"],
+        )
     words = ("Recorded. " + note) if note else (
         "Added. A first answer will be drafted and will wait for approval in the Outbox.")
     return {"success": True, "lead_id": lead_id, "prospect_id": prospect_id,
